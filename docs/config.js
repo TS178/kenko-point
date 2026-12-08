@@ -3,7 +3,7 @@
 window.KP_CONFIG = {
   pageVersion: '1.0.0',
   projectName: '健康ポイント',
-  gasUrl: '',
-  tel: '',
+  gasUrl: 'https://script.google.com/macros/s/AKfycbxS4OoYutcmk7cwhabSMNFiyqw2q-4YaGb95X0fSIewR-L_eQ4vUbF2ak8NRVYhuoEreA/exec',
+  tel: '0767-00-0000',
   telName: '健康ポイント 担当'
 };
