@@ -1,7 +1,7 @@
 // 電波が悪くても世話人の画面を開けるようにする。自分のフォルダの、下の一覧のファイルだけを扱う。
 'use strict';
-const VERSION = '1.0.0';
-const FILES = ['index.html', 'scan.html', 'config.js', 'css/style.css', 'js/core.js', 'js/api.js', 'js/ui.js', 'js/member.js', 'js/camera.js', 'js/scan.js', 'vendor/jsqr/jsQR.js', 'icon.svg'];
+const VERSION = '1.1.0';
+const FILES = ['index.html', 'scan.html', 'config.js', 'css/font.css', 'css/style.css', 'fonts/ui.woff2', 'img/mochi.jpg', 'js/core.js', 'js/api.js', 'js/ui.js', 'js/help.js', 'js/member.js', 'js/camera.js', 'js/scan.js', 'vendor/jsqr/jsQR.js', 'icon.svg'];
 const base = new URL('./', self.location.href), PREFIX = 'kp:' + base.pathname + ':', CACHE = PREFIX + VERSION;
 const allowed = new Set(FILES.map(f => new URL(f, base).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(new URL(f, base), { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -11,6 +11,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== base.origin) return;
   url.search = ''; url.hash = '';
   if (url.href === base.href) url.pathname += 'index.html';
+  // めずらしい漢字のフォントは、使ったものだけを控え、次からは控えを使う。
+  if (url.href.startsWith(base.href + 'fonts/') && url.pathname.endsWith('.woff2')) { e.respondWith(caches.open(CACHE).then(async c => (await c.match(url.href)) || fetch(url.href).then(async r => { if (r.ok) await c.put(url.href, r.clone()); return r; }))); return; }
   if (!allowed.has(url.href)) return;
   // ふだんは新しいものを読み、3秒待っても来なければ控えを使う。
   e.respondWith((async () => {

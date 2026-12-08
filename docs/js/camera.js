@@ -1,7 +1,7 @@
 // カメラでQRを続けて読む。使えれば端末の機能、だめなら jsQR（iPhone など）。
 var KPCamera = (function () {
   'use strict';
-  var stream = null, timer = null, detector = null, frame = 0, running = 0, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var stream = null, timer = null, detector = null, frame = 0, running = 0, resting = false, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
   async function start(video, onTexts) {
     stop(); var me = ++running;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocamera');
@@ -25,15 +25,15 @@ var KPCamera = (function () {
     if (me !== running) return;
     var texts = [];
     try {
-      if (video.readyState >= 2 && video.videoWidth) {
+      if (!resting && video.readyState >= 2 && video.videoWidth) {
         if (detector) texts = (await detector.detect(video)).map(function (c) { return c.rawValue; }).filter(Boolean);
         // 端末の機能で読めないときも、4回に1回は jsQR で試す。
         if (!texts.length && (!detector || frame++ % 4 === 3)) texts = byJsQR(video);
       }
     } catch (e) { detector = null; }
     if (me !== running) return;
-    onTexts(texts);
+    if (!resting) onTexts(texts);
     timer = setTimeout(loop, 110, me, video, onTexts);
   }
-  return { start: start, stop: stop, active: function () { return !!stream && stream.getVideoTracks().some(function (t) { return t.readyState === 'live'; }); } };
+  return { start: start, stop: stop, rest: function (on) { resting = on; }, active: function () { return !!stream && stream.getVideoTracks().some(function (t) { return t.readyState === 'live'; }); } };
 })();

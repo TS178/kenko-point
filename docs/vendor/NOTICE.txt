@@ -4,4 +4,8 @@ jsQR 1.4.0（QRを読む）
   入手元：https://github.com/cozmo/jsQR
   ライセンス：Apache License 2.0（全文は jsqr/LICENSE.txt）
 
+Noto Sans JP（画面の文字。使う字ごとに小さく分けたもの）
+  入手元：https://github.com/google/fonts/tree/main/ofl/notosansjp
+  ライセンス：SIL Open Font License 1.1（全文は ../fonts/OFL.txt）
+
 QRコードは株式会社デンソーウェーブの登録商標です。

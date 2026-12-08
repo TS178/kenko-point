@@ -9,6 +9,20 @@
   };
   function text(r) { return messages[r.error] || messages.server; }
 
+  // 景品の画像。一度取ったものは端末に置き、変わったときだけ取り直す。
+  var pics = {};
+  function keepPic(id, x) { pics[id] = x; try { localStorage.setItem('kp-pic-' + id, JSON.stringify(x)); } catch (e) { /* 置けなければ、次も取りに行くだけ */ } }
+  async function loadPics() {
+    var want = info.prizes.filter(function (p) { return p.pic; }), keep = want.map(function (p) { return 'kp-pic-' + p.id; });
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('kp-pic-') === 0 && keep.indexOf(k) < 0) localStorage.removeItem(k); }); } catch (e) { /* 使えない端末 */ }
+    want = want.filter(function (p) { if (!pics[p.id]) try { pics[p.id] = JSON.parse(localStorage.getItem('kp-pic-' + p.id)); } catch (e) { /* なし */ } return !pics[p.id] || pics[p.id].v !== p.pic; });
+    while (want.length) {
+      var some = want.splice(0, 6), r = await KPApi.call('pics', { ids: some.map(function (p) { return p.id; }) }); if (!r.ok) return;
+      some.forEach(function (p) { var x = r.pics[p.id]; if (x && /^data:image\/jpeg;base64,/.test(x.d)) { keepPic(p.id, x); document.querySelectorAll('img[data-pic="' + p.id + '"]').forEach(function (i) { i.src = x.d; i.hidden = false; }); } });
+    }
+  }
+  function pic(p) { if (!p.pic) return null; var x = pics[p.id]; return h('img.photo', { 'data-pic': p.id, alt: '', src: x ? x.d : null, hidden: !x }); }
+
   // 端末の「戻る」でも、ひとつ前の画面に戻れるようにする。
   function go(name) { history.pushState({ kp: name }, '', location.pathname + location.search); draw(name); }
   function home() { order = null; history.replaceState({ kp: 'home' }, '', location.pathname + location.search); draw('home'); }
@@ -35,7 +49,7 @@
     show([h('h1', null, KP_CONFIG.projectName), h('p.lead', null, 'しらべています…'), h('p', null, '少しお待ちください')]);
     var r = await KPApi.call('balance', { c: token });
     if (!r.ok) { info = null; return failed(r); }
-    info = r; home();
+    info = r; home(); loadPics();
   }
   function pointsView(n) { return h('p.points', null, h('b', null, String(n)), h('span', null, 'ポイント')); }
   function main() {
@@ -55,7 +69,7 @@
     if (info.locked) return show([KPUi.back(function () { history.back(); }), h('p.lead', null, '確認番号を5回まちがえたので、交換を止めています。お電話ください。'), KPUi.phone()]);
     show([KPUi.back(function () { history.back(); }), h('h1', null, '景品をえらんでください'), h('p', null, 'いま ' + info.points + 'ポイントあります'),
       info.prizes.length ? info.prizes.map(function (p) {
-        var short = p.cost - info.points, body = [h('strong', null, p.name), p.note && h('small', null, p.note), h('em', null, p.cost + 'ポイント')];
+        var short = p.cost - info.points, body = [pic(p), h('strong', null, p.name), p.note && h('small', null, p.note), h('em', null, p.cost + 'ポイント')];
         if (p.left === 0) return h('div.prize', null, body, h('em', null, 'なくなりました'));
         if (short > 0) return h('div.prize', null, body, h('em', null, 'あと' + short + 'ポイント'));
         return h('button.prize.ok', { onclick: function () { order = { prize: p, req: KPUi.uuid(), pin: '' }; go('confirm'); } }, body, h('em.can', null, '→ これにする'));
@@ -63,7 +77,7 @@
   }
   function confirm() {
     var p = order.prize;
-    show([KPUi.back(function () { history.back(); }), h('h1', null, 'たしかめてください'), h('p.big', null, '「' + p.name + '」と交換します。'), h('p.big', null, p.cost + 'ポイント使い、のこりは' + (info.points - p.cost) + 'ポイントです。'),
+    show([KPUi.back(function () { history.back(); }), h('h1', null, 'たしかめてください'), pic(p), h('p.big', null, '「' + p.name + '」と交換します。'), h('p.big', null, p.cost + 'ポイント使い、のこりは' + (info.points - p.cost) + 'ポイントです。'),
       h('p', null, '景品は、申請書に書いた住所へ送ります。'), h('button.main', { onclick: function () { order.pin = ''; go('pin'); } }, 'はい、交換する'), KPUi.phone()]);
   }
   function pin(message) {
@@ -92,7 +106,7 @@
   }
   function done(p, r) {
     order = null; history.replaceState({ kp: 'done' }, '', location.pathname + location.search);
-    show([h('h1', null, '申しこみました'), h('p.big', null, '「' + p.name + '」をお送りします。とどくまで、お待ちください。'), h('div.receipt', null, '受付番号', h('b', null, r.receipt)), h('p.big', null, 'のこりは ' + r.points + 'ポイントです'), h('button.main', { onclick: home }, 'おわる'), KPUi.phone()]);
+    show([h('h1', null, '申しこみました'), pic(p), h('p.big', null, '「' + p.name + '」をお送りします。とどくまで、お待ちください。'), h('div.receipt', null, '受付番号', h('b', null, r.receipt)), h('p.big', null, 'のこりは ' + r.points + 'ポイントです'), h('button.main', { onclick: home }, 'おわる'), KPUi.phone()]);
   }
 
   // カードの情報は、アドレス欄からすぐに消し、このタブの中だけに置く。

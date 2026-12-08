@@ -10,9 +10,9 @@ var KPUi = (function () {
     return el;
   }
   function svg(markup, label) { var d = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" ' + markup + '</svg>', 'image/svg+xml').documentElement; if (label) { d.setAttribute('role', 'img'); d.setAttribute('aria-label', label); } else d.setAttribute('aria-hidden', 'true'); return document.importNode(d, true); }
-  function phone() {
+  function phone(plain) {
     var tel = KP_CONFIG.tel;
-    return h('footer', null, h('p', null, 'わからないときは'), tel ? h('a.tel', { href: 'tel:' + tel.replace(/[^\d+]/g, '') }, h('span', null, KP_CONFIG.telName), h('b', null, tel), h('span', null, 'おすと電話がかかります')) : h('p', null, 'カードの裏の電話番号へ、お電話ください'));
+    return h('footer', null, h('p', null, 'わからないときは'), !plain && h('button.call-mochi', { onclick: function () { KPHelp.open(); } }, h('img', { src: 'img/mochi.jpg', alt: '', width: 64, height: 64 }), 'もちに聞く'), tel ? h('a.tel', { href: 'tel:' + tel.replace(/[^\d+]/g, '') }, h('span', null, KP_CONFIG.telName), h('b', null, tel), h('span', null, 'おすと電話がかかります')) : h('p', null, 'カードの裏の電話番号へ、お電話ください'));
   }
   function show(nodes) { var m = document.getElementById('app'); m.replaceChildren.apply(m, [].concat(nodes).flat(9).filter(Boolean)); scrollTo(0, 0); }
   function back(fn, text) { return h('button.back', { onclick: fn, type: 'button' }, text || '← もどる'); }
