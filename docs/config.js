@@ -1,0 +1,9 @@
+// 公開する設定。gasUrl には GAS のウェブアプリの URL（https://script.google.com/macros/s/…/exec）を入れる。
+// tel は問い合わせの電話番号（例 '0767-00-0000'）。ここに個人の名前やメールは書かない。
+window.KP_CONFIG = {
+  pageVersion: '1.0.0',
+  projectName: '健康ポイント',
+  gasUrl: '',
+  tel: '',
+  telName: '健康ポイント 担当'
+};

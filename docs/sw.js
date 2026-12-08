@@ -1,0 +1,22 @@
+// 電波が悪くても世話人の画面を開けるようにする。自分のフォルダの、下の一覧のファイルだけを扱う。
+'use strict';
+const VERSION = '1.0.0';
+const FILES = ['index.html', 'scan.html', 'config.js', 'css/style.css', 'js/core.js', 'js/api.js', 'js/ui.js', 'js/member.js', 'js/camera.js', 'js/scan.js', 'vendor/jsqr/jsQR.js', 'icon.svg'];
+const base = new URL('./', self.location.href), PREFIX = 'kp:' + base.pathname + ':', CACHE = PREFIX + VERSION;
+const allowed = new Set(FILES.map(f => new URL(f, base).href));
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(new URL(f, base), { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== base.origin) return;
+  url.search = ''; url.hash = '';
+  if (url.href === base.href) url.pathname += 'index.html';
+  if (!allowed.has(url.href)) return;
+  // ふだんは新しいものを読み、3秒待っても来なければ控えを使う。
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE), stop = new AbortController(), timer = setTimeout(() => stop.abort(), 3000);
+    try { const r = await fetch(url.href, { signal: stop.signal, cache: 'no-cache' }); if (!r.ok) throw new Error('読めません'); const body = await r.clone().arrayBuffer(); await cache.put(url.href, new Response(body, { headers: r.headers })); return r; }
+    catch (err) { return (await cache.match(url.href)) || Response.error(); }
+    finally { clearTimeout(timer); }
+  })());
+});

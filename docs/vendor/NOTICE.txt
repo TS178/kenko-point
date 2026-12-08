@@ -1,0 +1,7 @@
+使っている部品
+
+jsQR 1.4.0（QRを読む）
+  入手元：https://github.com/cozmo/jsQR
+  ライセンス：Apache License 2.0（全文は jsqr/LICENSE.txt）
+
+QRコードは株式会社デンソーウェーブの登録商標です。
