@@ -5,7 +5,7 @@ var KPCore = (function () {
   var ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   var DAMM = ['0317598642', '7092154863', '4206871359', '1750983426', '6123045978', '3674209581', '5869720134', '8945362017', '9438617205', '2581436790'];
-  var MAX_SERIAL = 99999;
+  var MAX_SERIAL = 99999, MAX_POINTS = 999;
   var COLUMNS = ['通番', '記録ID', '種別', '記録日時', '読取日時', '会員番号', 'カード版', 'ポイント', 'イベントID', '開催日', 'イベント名', '会場', '役割', '数え方', '端末', '景品ID', '景品名', '受付番号', '元の記録ID', '理由', '印'];
 
   function nfkc(s) { return String(s === null || s === undefined ? '' : s).normalize('NFKC'); }
@@ -97,13 +97,14 @@ var KPCore = (function () {
   function parseEventId(text, hmac) { var s = cleanCode(text); return /^[0-9A-HJKMNP-TV-Z]{8}$/.test(s) && eidCheck(s.slice(0, 7), hmac) === s[7] ? s : ''; }
   function eventSig(body, hmac) { return b64url(hmac('event|' + body).slice(0, 16)); }
   function makeEvent(kid, ev, role, hmac) {
-    var days = ev.dates.map(dayNumber).sort(function (a, b) { return a - b; }), first = days[0];
+    var days = ev.dates.map(dayNumber).sort(function (a, b) { return a - b; }), first = days[0], pts = Number(role === 'S' ? ev.pS : ev.pP);
+    if (!Number.isInteger(pts) || pts < 1 || pts > MAX_POINTS) throw new Error('ポイントは1〜' + MAX_POINTS + 'にしてください。');
     var list = days.map(function (d) { if (d - first > 1295) throw new Error('開催日は、最初の日から3年半までにしてください。'); return pad((d - first).toString(36), 2); }).join('');
-    var body = [kid, ev.id, role, ev.mode, dayText(first).replace(/\//g, ''), list, ev.from, ev.to, role === 'S' ? ev.pS : ev.pP, b64url(utf8(ev.name + '|' + (ev.venue || '')))].join('.');
+    var body = [kid, ev.id, role, ev.mode, dayText(first).replace(/\//g, ''), list, ev.from, ev.to, pts, b64url(utf8(ev.name + '|' + (ev.venue || '')))].join('.');
     return body + '.' + eventSig(body, hmac);
   }
   function parseEvent(token) {
-    var m = /^((\d{1,2})\.([0-9A-HJKMNP-TV-Z]{8})\.([PS])\.([1D])\.(\d{8})\.((?:[0-9a-z]{2})+)\.(\d{4})\.(\d{4})\.(\d{1,2})\.([A-Za-z0-9_-]+))\.([A-Za-z0-9_-]{22})$/.exec(String(token || ''));
+    var m = /^((\d{1,2})\.([0-9A-HJKMNP-TV-Z]{8})\.([PS])\.([1D])\.(\d{8})\.((?:[0-9a-z]{2})+)\.(\d{4})\.(\d{4})\.(\d{1,3})\.([A-Za-z0-9_-]+))\.([A-Za-z0-9_-]{22})$/.exec(String(token || ''));
     if (!m) return null;
     try {
       var first = m[6].slice(0, 4) + '/' + m[6].slice(4, 6) + '/' + m[6].slice(6), text = fromUtf8(fromB64url(m[11])), cut = text.lastIndexOf('|');
@@ -127,7 +128,7 @@ var KPCore = (function () {
   function effDay(heldDay, recordedAt) { return heldDay || String(recordedAt).slice(0, 10); }
 
   return {
-    ALPHA: ALPHA, COLUMNS: COLUMNS, MAX_SERIAL: MAX_SERIAL, nfkc: nfkc, pad: pad, damm: damm,
+    ALPHA: ALPHA, COLUMNS: COLUMNS, MAX_SERIAL: MAX_SERIAL, MAX_POINTS: MAX_POINTS, nfkc: nfkc, pad: pad, damm: damm,
     memberFromSerial: memberFromSerial, validMember: validMember, parseMember: parseMember, formatMember: formatMember, serialOf: serialOf,
     utf8: utf8, fromUtf8: fromUtf8, b64url: b64url, fromB64url: fromB64url, hex: hex, same: same,
     cleanCode: cleanCode, parseSecret: parseSecret, groups: groups, keyCheck: keyCheck,

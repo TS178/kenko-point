@@ -1,6 +1,6 @@
 // 電波が悪くても世話人の画面を開けるようにする。自分のフォルダの、下の一覧のファイルだけを扱う。
 'use strict';
-const VERSION = '1.1.5';
+const VERSION = '1.1.6';
 const FILES = ['index.html', 'scan.html', 'config.js', 'css/font.css', 'css/style.css', 'fonts/ui.woff2', 'img/mochi.jpg', 'js/core.js', 'js/api.js', 'js/ui.js', 'js/help.js', 'js/member.js', 'js/camera.js', 'js/scan.js', 'vendor/jsqr/jsQR.js', 'icon.svg'];
 const base = new URL('./', self.location.href), PREFIX = 'kp:' + base.pathname + ':', CACHE = PREFIX + VERSION;
 const allowed = new Set(FILES.map(f => new URL(f, base).href));
