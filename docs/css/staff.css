@@ -29,6 +29,7 @@ button.tile:hover, button.tile:focus-visible { border-color: var(--c); backgroun
 button.tile .ic { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--mid); color: var(--c); }
 button.tile .tx b, button.tile .tx small { display: block; }
 button.tile b { font-size: 18px; white-space: nowrap; }
+button.tile b .lk { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--c); }
 button.tile small { color: #414c59; font-size: 13.5px; line-height: 1.45; white-space: nowrap; }
 @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } button.tile { flex-direction: row; gap: 14px; text-align: left; border-top-width: 2px; border-left: 7px solid var(--c); } .card { margin: 12px; } }
-@media (max-width: 560px) { .topbar { padding: 8px 12px; gap: 4px 10px; } .topbar b { font-size: 16px; letter-spacing: 0; } .topbar .until { order: 3; flex: 1 1 100%; margin: 0; } .topbar button { margin-left: auto; } main { padding: 12px 14px 16px; } }
+@media (max-width: 560px) { .topbar { padding: 8px 12px; gap: 4px 10px; } .topbar b { font-size: 15px; letter-spacing: 0; } .topbar .until { order: 3; flex: 1 1 100%; margin: 0; } .topbar button { margin-left: auto; padding: 4px 10px; font-size: 14px; } main { padding: 12px 14px 16px; } }
