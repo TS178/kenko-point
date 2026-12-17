@@ -1,0 +1,56 @@
+/* gas/Code.gs の panelCss_ の写し（tools/sync.mjs が書く。ここは直さない）。色は css/staff.css が決める。 */
+*{box-sizing:border-box}
+body{font:16px/1.6 "Noto Sans JP","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif;margin:0;color:#0d141d;background:#fff;word-break:auto-phrase;line-break:strict}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--c);color:#fff}
+header h1{margin:0;font-size:21px;letter-spacing:.04em}
+header svg{flex:none}
+main{padding:14px 20px 18px}
+.note{background:#f1f5f9;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:14.5px}
+.choices{display:grid;gap:10px}
+button.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:11px 14px;border:2px solid #cfd6de;border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+button.choice:hover,button.choice:focus-visible{border-color:var(--c);background:var(--pale);outline:none}
+button.choice .ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--mid);color:var(--c)}
+button.choice .tx{flex:1;min-width:0}
+button.choice b{display:block;font-size:17.5px}
+button.choice small{display:block;color:#414c59;font-size:14px;line-height:1.45}
+button.choice .go{color:#8793a1;display:flex}
+button.back{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--c);padding:2px 0;margin:0 0 8px;font:inherit;font-size:14.5px;cursor:pointer}
+button.back .ic{display:flex}
+h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:19px}
+h2 .ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--mid);color:var(--c)}
+.intro{white-space:pre-wrap;margin:0 0 12px}
+.f{display:block;margin:0 0 12px}
+.f>span{display:block;font-weight:700;margin:0 0 3px}
+.f>span small{display:block;color:#414c59;font-size:13.5px;font-weight:500}
+input,select,textarea{font:inherit;width:100%;padding:7px 10px;border:1px solid #8793a1;border-radius:6px;background:#fff;color:inherit}
+textarea{height:120px}
+input:focus,select:focus,textarea:focus{outline:3px solid #f0a030;outline-offset:1px}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{display:flex;gap:10px;align-items:flex-start;flex:1 1 200px;border:1px solid #cfd6de;border-radius:8px;padding:8px 12px;cursor:pointer}
+.radios label:has(input:checked){border-color:var(--c);background:var(--pale);box-shadow:inset 0 0 0 1px var(--c)}
+.radios input{width:auto;margin:6px 0 0;accent-color:var(--c)}
+.radios b{display:block}
+.radios small{display:block;color:#414c59;font-size:13.5px;line-height:1.45}
+#out{white-space:pre-wrap;font:inherit;border-left:5px solid var(--c);padding:8px 12px;background:var(--pale);margin:10px 0}
+#out.bad{border-color:#a3151f;background:#fdecee}
+#out:empty{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
+.bar button{font:inherit;padding:9px 20px;border-radius:8px;border:1px solid var(--c);background:#fff;color:var(--c);cursor:pointer}
+.bar button.main{background:var(--c);color:#fff;font-weight:700}
+.bar input{flex:1 1 100%}
+button:disabled{opacity:.5;cursor:default}
+img.pv{display:none;max-width:220px;max-height:150px;margin-top:8px;border:1px solid #cfd6de;border-radius:8px}
+label.chk{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:500}
+label.chk input{width:auto}
+table.pz{width:100%;border-collapse:collapse;margin:0 0 6px}
+table.pz td{border-bottom:1px solid #e3e8ee;padding:8px 6px;vertical-align:middle}
+table.pz td.end{text-align:right;width:1%;white-space:nowrap}
+table.pz td:first-child{width:1%}
+table.pz img,table.pz .noimg{width:58px;height:58px;object-fit:cover;border-radius:8px;border:1px solid #cfd6de;display:grid;place-items:center;color:#a5afbb;background:#f5f7f9}
+table.pz b{font-size:16.5px}
+table.pz small{display:block;color:#414c59;font-size:13.5px}
+table.pz button{font:inherit;white-space:nowrap;padding:6px 16px;border-radius:8px;border:1px solid var(--c);background:#fff;color:var(--c);cursor:pointer}
+.tag{display:inline-block;margin-top:2px;border-radius:6px;padding:0 8px;font-size:13px;border:1px solid #8793a1}
+.tag.on{border-color:#15803d;color:#15803d}
+.tag.off{border-color:#a3151f;color:#a3151f}
+.tag.low{border-color:#a16207;color:#a16207}

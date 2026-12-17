@@ -1,0 +1,34 @@
+/* 職員のページ（パソコンで使う）。窓の中の見た目は css/panel.css（スプレッドシートの窓と同じもの）。
+   色は、開いている窓ごとに js/staff.js が --c・--pale・--mid を決める。 */
+[hidden] { display: none !important; }
+html { background: #eef1f5; }
+body.staff { background: #eef1f5; min-height: 100vh; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 24px; background: #17375c; color: #fff; }
+.topbar .logo { display: flex; }
+.topbar b { font-size: 18px; letter-spacing: .04em; white-space: nowrap; }
+.topbar .until { margin-left: auto; font-size: 14px; color: #dbe5f0; }
+.topbar button { font: inherit; font-size: 14.5px; white-space: nowrap; padding: 5px 18px; border-radius: 8px; border: 1px solid #fff; background: none; color: #fff; cursor: pointer; }
+.topbar button:hover, .topbar button:focus-visible { background: #fff; color: #17375c; outline: none; }
+
+.card { --c: #1d5a9e; --pale: #e8eef6; --mid: #d2deec; max-width: 760px; margin: 24px auto 40px; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(13, 20, 29, .14); overflow: hidden; }
+.card.narrow { max-width: 500px; }
+.card.wide { max-width: 900px; }
+.card header .hic { display: flex; }
+.nojs { padding: 20px; }
+
+/* ログイン */
+.card .f input[type=password] { font-size: 18px; padding: 9px 12px; }
+.foot { margin: 16px 0 0; font-size: 13.5px; color: #414c59; white-space: pre-wrap; }
+#out.info { border-color: #475569; background: #f1f5f9; }
+
+/* メニュー（スプレッドシートの「メニュー」のシートと同じ並び） */
+.group { margin: 14px 0 6px; padding: 4px 12px; border-radius: 6px; background: #eef4fa; color: #17375c; font-size: 15px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+button.tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px 14px; border: 2px solid #cfd6de; border-top: 7px solid var(--c); border-radius: 14px; background: #fff; color: #0d141d; font: inherit; cursor: pointer; text-align: center; }
+button.tile:hover, button.tile:focus-visible { border-color: var(--c); background: var(--pale); outline: none; }
+button.tile .ic { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--mid); color: var(--c); }
+button.tile .tx b, button.tile .tx small { display: block; }
+button.tile b { font-size: 18px; white-space: nowrap; }
+button.tile small { color: #414c59; font-size: 13.5px; line-height: 1.45; white-space: nowrap; }
+@media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } button.tile { flex-direction: row; gap: 14px; text-align: left; border-top-width: 2px; border-left: 7px solid var(--c); } .card { margin: 12px; } }
+@media (max-width: 560px) { .topbar { padding: 8px 12px; gap: 4px 10px; } .topbar b { font-size: 16px; letter-spacing: 0; } .topbar .until { order: 3; flex: 1 1 100%; margin: 0; } .topbar button { margin-left: auto; } main { padding: 12px 14px 16px; } }
