@@ -1,4 +1,4 @@
-// 「もち」の案内。決まった質問と答えだけで、どこにもつながない。
+// 画面の下の「わからない」で開く案内。決まった質問と答えだけで、どこにもつながない。
 var KPHelp = (function () {
   'use strict';
   var h = KPUi.h, T = KPUi.T, box = null, lists = {
@@ -26,16 +26,23 @@ var KPHelp = (function () {
     ]
   };
   // shots：カメラの答えの「画面で見る」を開いているとき
+  // 電話は、質問の一覧の最後のページ（「次へ」でめくった先）と、「お電話ください」と書いてある答えにだけ出す。
   function draw(kind, item, shots) {
-    var top = function (fn) { return h('div.top', null, KPUi.back(fn), h('img.mochi', { src: 'img/mochi.jpg', alt: '', width: 88, height: 88 }), h('b', null, 'もち')); }, cam = item && item[1] === 'cam' && KPCamGuide.forHelp();
-    box.replaceChildren(h('div.screen', null, item
-      ? [top(function () { if (shots) draw(kind, item); else draw(kind); }), h('h1', null, T(shots ? '画面で見る' : item[0])), h('div.mid', null, shots ? KPCamGuide.pictures(cam) : cam ? KPCamGuide.list(cam, function () { draw(kind, item, true); }) : h(item[1].length > 1 ? 'ol.answer.same' : 'ul.answer.same', null, item[1].map(function (t) { return h('li', null, T(t)); }))), h('footer.bar', null, KPUi.telLink('ask-tel', function () { return '電話で聞く'; }), h('button.main', { onclick: close }, '分かりました'))]
-      : [top(close), h('p.ask', null, T('知りたいことを|押してください')), KPUi.pager(lists[kind].map(function (x) { return h('button.ask-mochi', { onclick: function () { draw(kind, x); } }, T(x[0])); }), 4), h('footer.bar', null, KPUi.telLink('ask-tel', function (tel) { return '電話 ' + tel; }))]));
+    var top = function (fn) { return h('div.top', null, KPUi.back(fn)); }, cam = item && item[1] === 'cam' && KPCamGuide.forHelp();
+    if (item) {
+      var call = !cam && item[1].some(function (t) { return t.indexOf('電話') >= 0; });
+      box.replaceChildren(h('div.screen', null, top(function () { if (shots) draw(kind, item); else draw(kind); }), h('h1', null, T(shots ? '画面で見る' : item[0])), h('div.mid', null, shots ? KPCamGuide.pictures(cam) : cam ? KPCamGuide.list(cam, function () { draw(kind, item, true); }) : h(item[1].length > 1 ? 'ol.answer.same' : 'ul.answer.same', null, item[1].map(function (t) { return h('li', null, T(t)); }))), h('footer.bar', null, call && KPUi.telLink('ask-tel', function () { return '電話で聞く'; }), h('button.main', { onclick: close }, '分かりました'))));
+    } else {
+      // 電話の欄は、最後のページ以外では見えなくするだけにして、「前へ」「次へ」の場所を動かさない
+      var foot = h('footer.bar', null, KPUi.telLink('ask-tel', function (tel) { return '電話 ' + tel; })), list = KPUi.pager(lists[kind].map(function (x) { return h('button.ask-item', { onclick: function () { draw(kind, x); } }, T(x[0])); }), 4);
+      list.onturn = function (last) { foot.style.visibility = last ? '' : 'hidden'; };
+      box.replaceChildren(h('div.screen', null, top(close), h('p.ask', null, T('知りたいことを|押してください')), list, foot));
+    }
     box.scrollTop = 0; KPUi.fit();
   }
   function open() {
     if (box) return;
-    box = h('div.help', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'もちの案内' }); document.body.append(box); document.getElementById('app').inert = true; document.body.classList.add('helping');
+    box = h('div.help', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'わからないときの案内' }); document.body.append(box); document.getElementById('app').inert = true; document.body.classList.add('helping');
     history.pushState(history.state, ''); draw(document.body.className.indexOf('scan') >= 0 ? 'scan' : 'member'); dispatchEvent(new CustomEvent('kp-help', { detail: true })); box.querySelector('button').focus({ preventScroll: true });
   }
   function close() { history.back(); }

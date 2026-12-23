@@ -19,7 +19,6 @@ h1, p, ol, ul { margin: 0; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; border-top: 2px solid #999; padding-top: 8px; }
 .bar > * { flex: 1 1 auto; width: auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: max(52px, calc(60px * var(--k))); padding: 4px; border: 3px solid #444; border-radius: 14px; color: #111; background: #fff; font-size: var(--t); font-weight: 800; line-height: 1.25; text-decoration: none; }
 .bar .main { border-color: var(--blue); background: var(--blue); color: #fff; }
-.call-mochi img { border-radius: 10px; flex: none; width: 38px; height: 38px; }
 .items { flex: 1 1 0px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; } .items > * { flex: none; }
 .turn { display: flex; align-items: center; gap: 8px; } .turn button { flex: 1 1 0; min-width: 0; min-height: max(52px, calc(62px * var(--k))); padding: 4px; font-size: max(var(--t), calc(26px * var(--k))); } .turn p { flex: none; min-width: 3.2em; text-align: center; font-weight: 800; }
 
@@ -87,9 +86,8 @@ button.look { flex: none; min-height: max(52px, calc(62px * var(--k))); font-siz
 .shots { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; } .shots .now { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 svg.shot { display: block; flex: 1 1 0px; width: 100%; min-height: calc(150px * var(--k)); max-height: 440px; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic UI", sans-serif; }
 
-/* もちの案内 */
+/* 「わからない」で開く案内 */
 .helping { overflow: hidden; } .help { position: fixed; inset: 0; z-index: 10; overflow: auto; background: #fff; }
-.mochi { width: calc(60px * var(--k)); height: calc(60px * var(--k)); border-radius: 14px; flex: none; margin-left: auto; } .top b { font-size: max(var(--t), calc(26px * var(--k))); font-weight: 800; margin-right: 4px; }
-.ask-mochi { text-align: left; min-height: max(52px, calc(68px * var(--k))); }
+.ask-item { text-align: left; min-height: max(52px, calc(68px * var(--k))); }
 .answer { padding-left: 1.5em; font-size: max(var(--t), calc(28px * var(--k))); font-weight: 700; line-height: 1.4; } .answer li { margin: calc(12px * var(--k)) 0; }
 @media (prefers-reduced-motion: reduce) { button:active { transform: none; } }

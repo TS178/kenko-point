@@ -219,7 +219,7 @@
     stopCamera(); start(); if (ev) hello(); plan(300);
   }
   addEventListener('hashchange', function () { if (location.hash) begin(); });
-  // もちの案内を見ている間は、読み取りを休む。
+  // 「わからない」の案内を見ている間は、読み取りを休む。
   addEventListener('kp-help', function (e) { KPCamera.rest(e.detail || paused); var v = document.getElementById('video'); if (!e.detail && v && v.srcObject) v.play().catch(function () {}); });
   addEventListener('online', function () { wait = 0; plan(0); });
   document.addEventListener('visibilitychange', function () {

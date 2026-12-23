@@ -17,19 +17,20 @@ var KPUi = (function () {
   // 催しや景品の名前、お知らせは、「の」「と」などのあとで折れるようにする（1文字だけが残る折り方はしない）
   function soft(s) { return String(s).replace(/\|/g, '｜').replace(/([はがをにへとでのもや、。]|から|まで)(?=[一-龠ァ-ヶ「0-9０-９A-Za-z])|[ 　]+|.(?=（)/g, '$&|').replace(/\|(.)(?=\||$)/g, '$1'); }
 
-  // ---------- 画面の形：上に「戻る」と題、まん中に中身、下に主なボタン、いちばん下に「もち」と電話 ----------
+  // ---------- 画面の形：上に「戻る」と題、まん中に中身、下に主なボタン、いちばん下に「わからない」（電話は、その案内の最後のページ） ----------
   function page(o) {
     show([(o.back || o.title) && h('div.top', null, o.back && back(o.back === true ? function () { history.back(); } : o.back), o.title && h('h1', null, T(o.title))),
       h('div.mid', null, o.mid), o.acts && h('div.acts', null, o.acts), bar()]);
   }
   function telLink(cls, kids) { var tel = KP_CONFIG.tel; return tel ? h('a.' + cls, { href: 'tel:' + tel.replace(/[^\d+]/g, '') }, kids(tel)) : null; }
-  function bar() { return h('footer.bar', null, h('button.call-mochi', { type: 'button', onclick: function () { KPHelp.open(); } }, h('img', { src: 'img/mochi.jpg', alt: '', width: 40, height: 40 }), 'もちに聞く'), telLink('ask-tel', function () { return '電話で聞く'; })); }
+  function bar() { return h('footer.bar', null, h('button.ask-help', { type: 'button', onclick: function () { KPHelp.open(); } }, 'わからない')); }
   // 電話をかけてほしいときに出す、大きな番号
   function call() { return telLink('tel', function (tel) { return [h('span', null, KP_CONFIG.telName), h('b', null, tel), h('span', null, T('押すと電話がかかります'))]; }) || h('p', null, T('カードの裏の電話番号へ、|お電話ください')); }
   function show(nodes) { var m = document.getElementById('app'); m.replaceChildren.apply(m, [].concat(nodes).flat(9).filter(Boolean)); scrollTo(0, 0); fit(); }
   function back(fn, text) { return h('button.back', { onclick: fn, type: 'button' }, text || '← 戻る'); }
 
-  // 長い一覧は、画面に入る分ずつめくる（スクロールしない）。want：できれば1回に見せたい数
+  // 長い一覧は、画面に入る分ずつめくる（スクロールしない）。want：できれば1回に見せたい数。
+  // el.onturn を置くと、めくるたびに「最後のページか」を知らせる。
   function pager(items, want) {
     var at = 0, starts = [0], box = h('div.items', null, items), num = h('p', { 'aria-live': 'polite' }), prev = h('button', { type: 'button', onclick: function () { turn(-1); } }, '← 前へ'), next = h('button', { type: 'button', onclick: function () { turn(1); } }, '次へ →'), row = h('div.turn', null, prev, num, next), el = h('div.pages', null, box, row);
     function gap() { return parseFloat(getComputedStyle(box).rowGap) || 0; }
@@ -38,6 +39,7 @@ var KPUi = (function () {
     function draw() {
       var n = now(), a = starts[n], b = n + 1 < starts.length ? starts[n + 1] : items.length; items.forEach(function (x, i) { x.hidden = i < a || i >= b; });
       row.hidden = starts.length < 2; num.textContent = (n + 1) + '／' + starts.length; prev.disabled = !n; next.disabled = n === starts.length - 1;
+      if (el.onturn) el.onturn(n === starts.length - 1);
     }
     // few：はじめの6つだけで測る（長い一覧でも待たせない）
     el.show = function (few) { items.forEach(function (x, i) { x.hidden = few && i >= 6; }); };
