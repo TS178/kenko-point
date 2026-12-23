@@ -89,5 +89,7 @@ svg.shot { display: block; flex: 1 1 0px; width: 100%; min-height: calc(150px * 
 /* 「わからない」で開く案内 */
 .helping { overflow: hidden; } .help { position: fixed; inset: 0; z-index: 10; overflow: auto; background: #fff; }
 .ask-item { text-align: left; min-height: max(52px, calc(68px * var(--k))); }
+/* 質問をめくり終わった後の、電話だけのページ（まん中に置く） */
+.items > .call-only { margin: auto 0; }
 .answer { padding-left: 1.5em; font-size: max(var(--t), calc(28px * var(--k))); font-weight: 700; line-height: 1.4; } .answer li { margin: calc(12px * var(--k)) 0; }
 @media (prefers-reduced-motion: reduce) { button:active { transform: none; } }

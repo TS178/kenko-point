@@ -30,10 +30,11 @@ var KPUi = (function () {
   function back(fn, text) { return h('button.back', { onclick: fn, type: 'button' }, text || '← 戻る'); }
 
   // 長い一覧は、画面に入る分ずつめくる（スクロールしない）。want：できれば1回に見せたい数。
-  // el.onturn を置くと、めくるたびに「最後のページか」を知らせる。
+  // el.onturn を置くと、めくるたびに「最後のページか」を知らせる。項目に alone を付けると、その項目だけで1ページにする。
   function pager(items, want) {
     var at = 0, starts = [0], box = h('div.items', null, items), num = h('p', { 'aria-live': 'polite' }), prev = h('button', { type: 'button', onclick: function () { turn(-1); } }, '← 前へ'), next = h('button', { type: 'button', onclick: function () { turn(1); } }, '次へ →'), row = h('div.turn', null, prev, num, next), el = h('div.pages', null, box, row);
     function gap() { return parseFloat(getComputedStyle(box).rowGap) || 0; }
+    function split() { return items.some(function (x) { return x.alone; }); }
     function now() { var n = 0; starts.forEach(function (s, i) { if (s <= at) n = i; }); return n; }
     function turn(d) { at = starts[Math.max(0, Math.min(starts.length - 1, now() + d))]; draw(); }
     function draw() {
@@ -44,13 +45,14 @@ var KPUi = (function () {
     // few：はじめの6つだけで測る（長い一覧でも待たせない）
     el.show = function (few) { items.forEach(function (x, i) { x.hidden = few && i >= 6; }); };
     el.need = function (one) {
-      var many = one ? 1 : Math.min(want, items.length), g = gap(), tall = items.filter(function (x) { return !x.hidden; }).map(function (x) { return x.offsetHeight; }), most = 0;
+      var many = one ? 1 : Math.min(want, items.length), g = gap(), seen = items.filter(function (x) { return !x.hidden; }), tall = seen.filter(function (x) { return !x.alone; }).map(function (x) { return x.offsetHeight; }), most = 0;
       for (var i = 0; i + many <= tall.length; i++) most = Math.max(most, tall.slice(i, i + many).reduce(function (s, v) { return s + v + g; }, -g));
-      row.hidden = many === items.length; box.style.minHeight = Math.ceil(most) + 'px';
+      seen.forEach(function (x) { if (x.alone) most = Math.max(most, x.offsetHeight); });
+      row.hidden = many === items.length && !split(); box.style.minHeight = Math.ceil(most) + 'px';
     };
     el.lay = function () {
       var g = gap(), tall = items.map(function (x) { return x.offsetHeight; }), all = tall.reduce(function (s, v) { return s + v + g; }, -g);
-      row.hidden = true; starts = [0]; if (all > box.clientHeight + 1) { row.hidden = false; var room = box.clientHeight + 1, used = -g; tall.forEach(function (v, i) { if (used + g + v > room && i) { starts.push(i); used = -g; } used += g + v; }); }
+      row.hidden = true; starts = [0]; if (all > box.clientHeight + 1 || split()) { row.hidden = false; var room = box.clientHeight + 1, used = -g; tall.forEach(function (v, i) { if (i && (used + g + v > room || items[i].alone || items[i - 1].alone)) { starts.push(i); used = -g; } used += g + v; }); }
       draw();
     };
     return el;
@@ -62,11 +64,12 @@ var KPUi = (function () {
     var list = []; el.querySelectorAll('.ln').forEach(function (s) { var p = s.parentNode; if (list.indexOf(p) < 0) { p.style.fontSize = ''; list.push(p); } });
     el.classList.add('one');
     var sizes = list.map(function (p) {
-      var cs = getComputedStyle(p), base = parseFloat(cs.fontSize), min = Math.min(22, base), room = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), size = base, wrap = !!p.closest('.same'); if (room <= 0) return 0;
+      // least：1つのかたまりが1行に入らないときだけ、ここまで小さくする（高さ640px未満の画面は20px。言葉の途中で折らないため）
+      var cs = getComputedStyle(p), base = parseFloat(cs.fontSize), min = Math.min(22, base), least = Math.min(innerHeight >= 640 ? 22 : 20, base), room = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), size = base, wrap = !!p.closest('.same'); if (room <= 0) return 0;
       var by = function (w) { return Math.floor(base * room / w * 2) / 2; };
       [].forEach.call(p.children, function (s) {
         if (s.className !== 'ln' || !s.offsetWidth) return; var fits = by(s.offsetWidth); if (fits >= Math.max(min, base * .82) && !wrap) { size = Math.min(size, fits); return; }
-        [].forEach.call(s.children, function (w) { var f = by(w.offsetWidth + 1); if (f >= min) size = Math.min(size, f); });
+        [].forEach.call(s.children, function (w) { var f = by(w.offsetWidth + 1); if (f >= least) size = Math.min(size, f); });
       });
       return size < base ? size : 0;
     });

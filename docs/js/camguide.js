@@ -66,36 +66,11 @@ var KPCamGuide = (function () {
     return [g.who ? h('p.dev', null, T(g.who + 'の|直し方')) : null, KPUi.pager(items, 2), open && canShow(g) ? h('button.look', { type: 'button', onclick: open }, '画面で見る') : null];
   }
 
-  // ---------- 画面で見る：1ページに、手順1つと画面の図 ----------
-  function pictures(g) {
-    var all = steps(g).filter(function (s) { return s.p; }), at = 0, now = h('div.now'), num = h('p', { 'aria-live': 'polite' }),
-      prev = h('button', { type: 'button', onclick: function () { turn(-1); } }, '← 前へ'), next = h('button', { type: 'button', onclick: function () { turn(1); } }, '次へ →');
-    function turn(d) { at = Math.max(0, Math.min(all.length - 1, at + d)); draw(); KPUi.fit(); }
-    function draw() {
-      var s = all[at]; num.textContent = (at + 1) + '／' + all.length; prev.disabled = !at; next.disabled = at === all.length - 1;
-      now.replaceChildren(h('div.step', null, h('b.num', { 'aria-hidden': 'true' }, String(s.n)), h('p', null, T(s.t))), pic(s.p, g.retry), h('p.tip', null, T('※機種によって、|少し違います。')));
-    }
-    draw();
-    return h('div.shots', null, now, h('div.turn', null, prev, num, next));
-  }
+  // ---------- 画面で見る：1ページに、手順1つと画面の図（描き方と見せ方は js/shots.js） ----------
+  function pictures(g) { return S.pictures(steps(g).filter(function (s) { return s.p; }), g.retry); }
 
   // ---------- 図：幅300・高さ200。押す所は、太い枠と「ここ」の札 ----------
-  var HL = '#c4320a', MUTE = '#8a8a8a';
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function tx(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.size || 15) + '" font-weight="' + (o.bold ? 700 : 500) + '" fill="' + (o.fill || '#222') + '"' + (o.anchor ? ' text-anchor="' + o.anchor + '"' : '') + '>' + esc(s) + '</text>'; }
-  function box(x, y, w, hh, o) { o = o || {}; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="' + (o.r === undefined ? 8 : o.r) + '" fill="' + (o.fill || '#fff') + '" stroke="' + (o.stroke || '#c8c8c8') + '" stroke-width="' + (o.sw || 1.5) + '"/>'; }
-  function line(x1, y1, x2, y2) { return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" stroke="#d0d0d0" stroke-width="1.5"/>'; }
-  // where：札の場所（ふつうは枠の左上。right は右上、left は枠の左）
-  function aim(x, y, w, hh, label, where) {
-    label = label || 'ここ'; var tw = label.length * 14 + 12, ax = where === 'left' ? x - tw - 4 : where === 'right' ? x + w - tw : x, ay = where === 'left' ? y + hh / 2 - 11 : y - 22;
-    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="8" fill="none" stroke="' + HL + '" stroke-width="4"/>' + box(ax, ay, tw, 22, { r: 5, fill: HL, stroke: HL, sw: 1 }) + tx(ax + 6, ay + 16, label, { size: 14, bold: 1, fill: '#fff' });
-  }
-  function frame() { return box(2, 2, 296, 196, { r: 14, fill: '#f3f3f3', stroke: '#9a9a9a', sw: 2 }); }
-  function site() { var s = location.hostname || ''; return !s || s.length > 22 ? 'このページ' : s; }
-  function rows(x, y, w, list, size) { return list.map(function (r, i) { return (i ? line(x, y + i * 36, x + w, y + i * 36) : '') + tx(x + 12, y + i * 36 + 23, r, { size: size || 15, fill: MUTE }); }).join(''); }
-  function toggle(x, y, on, muted) { return '<rect x="' + x + '" y="' + y + '" width="42" height="24" rx="12" fill="' + (on ? (muted ? '#c4e8cf' : '#34c759') : muted ? '#dcdcdc' : '#b8b8b8') + '"/><circle cx="' + (on ? x + 30 : x + 12) + '" cy="' + (y + 12) + '" r="9.5" fill="#fff" stroke="#999" stroke-width="1"/>'; }
-  function gear(x, y) { return '<g transform="translate(' + x + ' ' + y + ') scale(1.5)" fill="none" stroke="#fff" stroke-width="2"><path d="M9 3h6l1 4 4 1v8l-4 1-1 4H9l-1-4-4-1V8l4-1z"/><circle cx="12" cy="12" r="3"/></g>'; }
-  function qr(x, y, s) { var u = s / 7, d = ''; [[0, 0], [4, 0], [0, 4]].forEach(function (c) { d += '<rect x="' + (x + c[0] * u) + '" y="' + (y + c[1] * u) + '" width="' + 3 * u + '" height="' + 3 * u + '" fill="none" stroke="#111" stroke-width="' + u * .7 + '"/>'; }); [[4, 4], [5, 6], [6, 4], [4, 6], [3, 5]].forEach(function (c) { d += '<rect x="' + (x + c[0] * u) + '" y="' + (y + c[1] * u) + '" width="' + u + '" height="' + u + '" fill="#111"/>'; }); return d; }
+  var S = KPShots, MUTE = S.MUTE, tx = S.tx, box = S.box, line = S.line, aim = S.aim, frame = S.frame, site = S.site, rows = S.rows, toggle = S.toggle, gear = S.gear, qr = S.qr;
   var PIC = {
     // iPhone の、カメラを使ってよいかの確認
     askIos: function () { return frame() + box(45, 16, 210, 168, { r: 14, fill: '#fbfbfb', stroke: '#b5b5b5' }) + tx(150, 48, '“' + site() + '”が', { bold: 1, anchor: 'middle' }) + tx(150, 70, 'カメラへのアクセスを', { bold: 1, anchor: 'middle' }) + tx(150, 92, '求めています', { bold: 1, anchor: 'middle' }) + line(45, 130, 255, 130) + line(150, 130, 150, 184) + tx(97, 163, '許可しない', { size: 16, fill: '#1a5fd0', anchor: 'middle' }) + tx(203, 163, '許可', { size: 16, bold: 1, fill: '#1a5fd0', anchor: 'middle' }) + aim(155, 134, 96, 46, 'ここ', 'right'); },
@@ -122,7 +97,7 @@ var KPCamGuide = (function () {
     aPerm: function () { return frame() + tx(16, 32, '← 権限', { bold: 1 }) + box(12, 44, 276, 144, { r: 12 }) + tx(28, 72, 'カメラ', { bold: 1 }) + line(226, 50, 226, 84) + toggle(236, 55, false) + aim(231, 50, 52, 34, 'ここ', 'right') + line(12, 90, 288, 90) + tx(28, 116, 'マイク', { fill: MUTE }) + toggle(236, 100, true, true) + line(12, 134, 288, 134) + tx(28, 160, '位置情報', { fill: MUTE }) + toggle(236, 144, true, true); }
   };
   var SAY = { askIos: 'カメラを使ってよいかの確認。「許可」を押す', askAndroid: 'カメラを使ってよいかの確認。「サイトへのアクセス時は許可」を押す', iosBar: 'Safari のアドレスの欄。左の「≡」か「ぁあ」を押す', iosMenu: '出てきた一覧の「ウェブサイトの設定」を押す', iosSite: '「カメラ」を押して「許可」を選ぶ', retry: '「もう一度試す」を押す', qr: '紙のQRを、スマホのカメラで写す', home: 'ホーム画面の「設定」を押す', apps: '「アプリ」を押し、「Chrome」を押す', chromeCam: '「カメラ」のスイッチを押す', aBar: '右上の「︙」を押す', aMenu: '「サイトの設定」を押す', aSite: '「権限」を押す', aPerm: '「カメラ」のスイッチを押す' };
-  function pic(name, retry) { return KPUi.svg('class="shot" viewBox="0 0 300 200">' + PIC[name](retry), '図：' + SAY[name]); }
+  S.add(PIC, SAY, true);   // どれもスマホの機種で見た目が変わる
 
   return { kind: kind, reason: reason, forError: forError, forHelp: forHelp, list: list, canShow: canShow, pictures: pictures };
 })();
