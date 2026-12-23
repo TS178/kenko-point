@@ -75,6 +75,18 @@ button.back { width: auto; flex: none; border-color: #444; color: #111; min-heig
 .count { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 20px; text-align: center; font-size: max(var(--t), calc(26px * var(--k))); font-weight: 800; line-height: 1.2; } .count b { font-size: calc(42px * var(--k)); line-height: 1; margin: 0 6px; } .count .ln { flex: none; max-width: 100%; } .count.wait, #hint { display: block; }
 .row { display: flex; gap: 8px; } .row > * { flex: 1 1 0; min-width: 0; } .row button { padding: 4px 6px; }
 
+/* カメラが使えないときの直し方（番号つきの手順。番号のない行は、手順の間の説明） */
+.step { display: flex; align-items: flex-start; gap: 10px; border-bottom: 2px solid #bbb; padding-bottom: calc(6px * var(--k)); }
+.step .num { flex: none; display: grid; place-items: center; width: max(34px, calc(40px * var(--k))); height: max(34px, calc(40px * var(--k))); border-radius: 50%; background: var(--blue); color: #fff; font-size: var(--t); line-height: 1; }
+.step.plain .num { background: none; }
+.step p { flex: 1 1 0; min-width: 0; font-size: max(var(--t), calc(24px * var(--k))); font-weight: 800; line-height: 1.35; } .step.plain p { font-weight: 700; }
+.reason { font-size: max(var(--t), calc(26px * var(--k))); font-weight: 800; line-height: 1.35; }
+.dev { font-size: var(--t); font-weight: 800; color: var(--blue); }
+button.look { flex: none; min-height: max(52px, calc(62px * var(--k))); font-size: max(var(--t), calc(26px * var(--k))); }
+/* 画面で見る：手順1つと、そのスマホの画面の図（図の中の字は、スマホの字で） */
+.shots { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; } .shots .now { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+svg.shot { display: block; flex: 1 1 0px; width: 100%; min-height: calc(150px * var(--k)); max-height: 440px; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic UI", sans-serif; }
+
 /* もちの案内 */
 .helping { overflow: hidden; } .help { position: fixed; inset: 0; z-index: 10; overflow: auto; background: #fff; }
 .mochi { width: calc(60px * var(--k)); height: calc(60px * var(--k)); border-radius: 14px; flex: none; margin-left: auto; } .top b { font-size: max(var(--t), calc(26px * var(--k))); font-weight: 800; margin-right: 4px; }

@@ -21,14 +21,15 @@ var KPHelp = (function () {
       ['間違えて読んだ', ['読んだすぐ後なら、|「今の人を取り消す」を|押します。', '次の人を読んだ後なら、|紙に番号を書いて、|担当へ渡してください。']],
       ['カードを忘れた人|がいる', ['紙に、お名前と、|分かれば会員番号を|書いてください。', '担当が、|後で付けます。']],
       ['電波がない', ['電波がなくても、|読み取れます。', '終わったら、|電波のある所で、|この画面を|もう一度|開いてください。|自動で送ります。', '7日を過ぎると、|付けられません。']],
-      ['カメラが動かない', ['カメラを使ってよいか|聞かれたら、|「許可」を押します。', '画面を閉じて、|紙のQRを|もう一度|写してください。']],
+      ['カメラが|使えない', 'cam'],   // スマホの種類で変わるので、js/camguide.js が作る
       ['終わり方', ['「読み取りを終わる」を|押します。', '「全部送りました」が|出たら、|画面を閉じて|かまいません。']]
     ]
   };
-  function draw(kind, item) {
-    var top = function (fn) { return h('div.top', null, KPUi.back(fn), h('img.mochi', { src: 'img/mochi.jpg', alt: '', width: 88, height: 88 }), h('b', null, 'もち')); };
+  // shots：カメラの答えの「画面で見る」を開いているとき
+  function draw(kind, item, shots) {
+    var top = function (fn) { return h('div.top', null, KPUi.back(fn), h('img.mochi', { src: 'img/mochi.jpg', alt: '', width: 88, height: 88 }), h('b', null, 'もち')); }, cam = item && item[1] === 'cam' && KPCamGuide.forHelp();
     box.replaceChildren(h('div.screen', null, item
-      ? [top(function () { draw(kind); }), h('h1', null, T(item[0])), h('div.mid', null, h(item[1].length > 1 ? 'ol.answer.same' : 'ul.answer.same', null, item[1].map(function (t) { return h('li', null, T(t)); }))), h('footer.bar', null, KPUi.telLink('ask-tel', function () { return '電話で聞く'; }), h('button.main', { onclick: close }, '分かりました'))]
+      ? [top(function () { if (shots) draw(kind, item); else draw(kind); }), h('h1', null, T(shots ? '画面で見る' : item[0])), h('div.mid', null, shots ? KPCamGuide.pictures(cam) : cam ? KPCamGuide.list(cam, function () { draw(kind, item, true); }) : h(item[1].length > 1 ? 'ol.answer.same' : 'ul.answer.same', null, item[1].map(function (t) { return h('li', null, T(t)); }))), h('footer.bar', null, KPUi.telLink('ask-tel', function () { return '電話で聞く'; }), h('button.main', { onclick: close }, '分かりました'))]
       : [top(close), h('p.ask', null, T('知りたいことを|押してください')), KPUi.pager(lists[kind].map(function (x) { return h('button.ask-mochi', { onclick: function () { draw(kind, x); } }, T(x[0])); }), 4), h('footer.bar', null, KPUi.telLink('ask-tel', function (tel) { return '電話 ' + tel; }))]));
     box.scrollTop = 0; KPUi.fit();
   }

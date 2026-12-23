@@ -183,11 +183,13 @@
     try { await KPCamera.start(document.getElementById('video'), texts); hint(); try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* 画面が暗くなるだけ */ } }
     catch (e) {
       if (screen !== 'scan' && screen !== 'find') return;
-      var denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError'); screen = 'nocam';
-      var apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
-      page({ title: 'カメラが使えません', mid: [denied ? [h('p.big', null, T('カメラを「許可」に|してください。')), h('p', null, T(apple ? '「設定」→「アプリ」→|「Safari」→「カメラ」→|「許可」' : 'アドレスの左の印 →|「権限」→「カメラ」→|「許可」'))] : h('p.big', null, T('他のアプリが|カメラを使っていれば、|閉じてください。')),
-        h('p', null, T('駄目なときは、|紙に会員番号と|お名前を|書いてください。\n後で付けられます。'))], acts: h('button.main', { onclick: function () { location.reload(); } }, 'もう一度試す') });
+      // 理由（許可しない・ほかのアプリ・この画面では使えない）とスマホの種類に合わせて、直し方を出す
+      screen = 'nocam'; nocam(KPCamGuide.forError(e, 'もう一度試す'));
     }
+  }
+  // 「画面で見る」から戻ると、同じ直し方の画面にもどる
+  function nocam(g) {
+    page({ title: 'カメラが使えません', mid: [h('p.reason', { role: 'alert' }, T(g.head)), KPCamGuide.list(g, function () { page({ back: function () { nocam(g); }, title: '画面で見る', mid: KPCamGuide.pictures(g) }); })], acts: h('button.main', { onclick: function () { location.reload(); } }, 'もう一度試す') });
   }
   function stopCamera() { clearTimeout(hintTimer); KPCamera.stop(); if (wake) { wake.release().catch(function () {}); wake = null; } }
   function finish() {
