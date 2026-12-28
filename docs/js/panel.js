@@ -124,7 +124,7 @@ function panelScript_() {
         r.prizes.forEach(function (p) {
           var tr = el('tr'), a = el('td'), m = el('td'), e = el('td', 'end');
           if (p.pic) { var im = el('img'); im.src = p.pic; im.alt = ''; a.appendChild(im); } else a.appendChild(svg(S.noimg, 'noimg'));
-          m.appendChild(el('b', '', p.name)); m.appendChild(el('small', '', p.cost + 'ポイント　' + (p.total === null ? '数は決めていない（申請 ' + p.used + '）' : '残り ' + p.left + '（用意 ' + p.total + '・申請 ' + p.used + '）')));
+          m.appendChild(el('b', '', p.name)); m.appendChild(el('small', '', p.cost + 'ポイント　' + (p.total === null ? '数は決めていない（交換 ' + p.used + '）' : '残り ' + p.left + '（用意 ' + p.total + '・申請 ' + p.used + '）')));
           m.appendChild(el('span', 'tag ' + (p.stopped ? 'off' : p.low ? 'low' : 'on'), p.stopped ? '受付を止めている' : p.low ? '残りが少ない' : '受付中'));
           e.appendChild(btn('直す', function () { prizeEdit(p); })); tr.appendChild(a); tr.appendChild(m); tr.appendChild(e); tb.appendChild(tr);
         });
@@ -138,8 +138,8 @@ function panelScript_() {
     T = { key: 'prizeSave', svg: list.svg, title: p ? '「' + p.name + '」を直す' : '新しい景品を足す', fixed: { id: p ? p.id : '' }, back: ['景品の一覧へもどる', back] }; inputs = {}; word = null;
     head(T, '景品の一覧へもどる', back);
     var F = [{ name: 'name', label: '景品名', type: 'text', value: p ? p.name : '' }, { name: 'cost', label: '必要ポイント', type: 'text', value: p ? String(p.cost) : '' }, { name: 'note', label: '説明', type: 'text', hint: '60字まで。会員の画面に出ます', value: p ? p.note : '' }];
-    if (!p) F.push({ name: 'first', label: 'はじめの数', type: 'text', hint: '空なら決めない（申請できる数に限りなし）' });
-    else F.push({ name: 'stockWhat', label: '数を増やす・減らす', type: 'select', hint: 'いま：' + (p.total === null ? '数は決めていない・申請 ' + p.used : '用意 ' + p.total + '・申請 ' + p.used + '・残り ' + p.left), options: [['', '（変えない）']].concat(S.stock) }, { name: 'stockCount', label: '増やす・減らす数', type: 'text', hideIf: ['stockWhat', ''] });
+    if (!p) F.push({ name: 'first', label: 'はじめの数', type: 'text', hint: '空なら決めない（交換できる数に限りなし）' });
+    else F.push({ name: 'stockWhat', label: '数を増やす・減らす', type: 'select', hint: 'いま：' + (p.total === null ? '数は決めていない・交換 ' + p.used : '用意 ' + p.total + '・申請 ' + p.used + '・残り ' + p.left), options: [['', '（変えない）']].concat(S.stock) }, { name: 'stockCount', label: '増やす・減らす数', type: 'text', hideIf: ['stockWhat', ''] });
     F.push({ name: 'stopped', label: '受付', type: 'radio', value: p && p.stopped ? '1' : '0', options: [['0', '受け付ける'], ['1', '止める', '会員の画面に出さない']] });
     F.push({ name: 'image', label: '画像', type: 'image', hint: 'JPEG か PNG。自動で小さくします。だれでも見られる画像として扱ってください（人の顔や名前が写ったものは使わない）', current: p ? p.pic : '' });
     F.push({ name: 'alert', label: '残りがこの数になったら知らせる', type: 'text', hint: '空なら3', value: p && p.alert !== null && p.alert !== undefined ? String(p.alert) : '' });

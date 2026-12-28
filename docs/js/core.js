@@ -78,7 +78,15 @@ var KPCore = (function () {
     return m && validMember(m[2]) && Number(m[3]) >= 1 ? { kid: m[1], no: m[2], ver: Number(m[3]), sig: m[4] } : null;
   }
   function verifyCard(card, hmac) { return !!card && same(card.sig, cardSig(card.kid, card.no, card.ver, hmac)); }
-  function pinOf(kid, no, ver, hmac) { return pad(u32(hmac('pin|' + kid + '|' + no + '|' + ver)) % 10000, 4); }
+
+  // ---- 景品のQR（世話人・職員が読む。景品の名前やポイントは入れず、いまの値をGASに聞く） ----
+  function prizeSig(kid, id, hmac) { return b64url(hmac('prize|' + kid + '|' + id).slice(0, 12)); }
+  function makePrize(kid, id, hmac) { return kid + '.' + id + '.' + prizeSig(kid, id, hmac); }
+  function parsePrize(token) {
+    var m = /^(\d{1,2})\.(G\d{2,5})\.([A-Za-z0-9_-]{16})$/.exec(String(token || ''));
+    return m ? { kid: m[1], id: m[2], sig: m[3] } : null;
+  }
+  function verifyPrize(p, hmac) { return !!p && same(p.sig, prizeSig(p.kid, p.id, hmac)); }
 
   // ---- 日付（文字だけで扱う。形は 2027/06/01） ----
   function dayNumber(ymd) { var p = String(ymd).split(/[\/-]/).map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
@@ -120,8 +128,8 @@ var KPCore = (function () {
     if (ev.dates.indexOf(t.day) < 0) return 'notday';
     return t.time < ev.from ? 'early' : t.time > ev.to ? 'over' : 'open';
   }
-  // QRの文字から c= か e= を取り出す。置き場所（URLの前半）は見ない。
-  function fromQr(text) { var m = /#([ce])=([^&\s]+)$/.exec(String(text || '')); return m ? { type: m[1], token: m[2] } : null; }
+  // QRの文字から c=（カード）・e=（イベント）・p=（景品）を取り出す。置き場所（URLの前半）は見ない。
+  function fromQr(text) { var m = /#([cep])=([^&\s]+)$/.exec(String(text || '')); return m ? { type: m[1], token: m[2] } : null; }
   function roleName(r) { return r === 'S' ? '世話人' : '参加者'; }
   function modeName(m) { return m === 'D' ? '日ごとに1回' : '全体で1回'; }
   // 年度の計算に使う日
@@ -132,7 +140,7 @@ var KPCore = (function () {
     memberFromSerial: memberFromSerial, validMember: validMember, parseMember: parseMember, formatMember: formatMember, serialOf: serialOf,
     utf8: utf8, fromUtf8: fromUtf8, b64url: b64url, fromB64url: fromB64url, hex: hex, same: same,
     cleanCode: cleanCode, parseSecret: parseSecret, groups: groups, keyCheck: keyCheck,
-    makeCard: makeCard, parseCard: parseCard, verifyCard: verifyCard, pinOf: pinOf,
+    makeCard: makeCard, parseCard: parseCard, verifyCard: verifyCard, makePrize: makePrize, parsePrize: parsePrize, verifyPrize: verifyPrize,
     dayNumber: dayNumber, dayText: dayText, validDay: validDay, jst: jst, stamp: stamp,
     newEventId: newEventId, parseEventId: parseEventId, makeEvent: makeEvent, parseEvent: parseEvent, verifyEvent: verifyEvent, eventState: eventState,
     fromQr: fromQr, roleName: roleName, modeName: modeName, effDay: effDay

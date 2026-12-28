@@ -37,23 +37,19 @@ button.back { width: auto; flex: none; border-color: #444; color: #111; min-heig
 .points { text-align: center; font-weight: 800; line-height: 1.1; } .points b { display: inline-block; font-size: calc(112px * var(--k)); letter-spacing: -2px; } .points span { display: inline-block; font-size: calc(30px * var(--k)); margin-left: 8px; }
 .rec { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; border-bottom: 2px solid #999; padding: 4px 0 8px; line-height: 1.35; } .rec > p { flex: 1 1 170px; min-width: 0; } .rec > .wide { flex: 1 1 100%; } .rec > b { font-size: max(var(--t), calc(32px * var(--k))); line-height: 1.1; white-space: nowrap; }
 .prize { display: flex; align-items: center; gap: 10px; text-align: left; color: #111; min-height: 0; padding: 6px 10px; line-height: 1.3; font-size: var(--t); border-radius: 14px; } div.prize { border: 3px dashed #777; }
-.prize > div { flex: 1 1 0; min-width: 0; } .prize strong { display: block; font-size: max(var(--t), calc(28px * var(--k))); font-weight: 800; } .prize small, .prize em { display: block; font-size: var(--t); font-style: normal; } .prize em { font-size: max(var(--t), calc(25px * var(--k))); } .prize em.can { color: var(--blue); font-weight: 800; }
+.prize > div { flex: 1 1 0; min-width: 0; } .prize em.ok { color: #0b5a1e; font-weight: 800; } .prize strong { display: block; font-size: max(var(--t), calc(28px * var(--k))); font-weight: 800; } .prize small, .prize em { display: block; font-size: var(--t); font-style: normal; } .prize em { font-size: max(var(--t), calc(25px * var(--k))); } .prize em.can { color: var(--blue); font-weight: 800; }
 .photo { display: block; flex: 1 1 0px; width: 100%; min-height: calc(84px * var(--k)); max-height: 240px; object-fit: contain; border-radius: 8px; } .prize .photo { flex: none; width: calc(88px * var(--k)); height: calc(88px * var(--k)); }
-.receipt { text-align: center; border: 5px solid var(--blue); border-radius: 16px; padding: 4px; line-height: 1.3; } .receipt b { display: block; font-size: calc(50px * var(--k)); line-height: 1.2; }
-.now { font-weight: 800; } .after { margin-top: 16px; }
+.now { font-weight: 800; }
 .ask { font-size: max(var(--t), calc(26px * var(--k))); font-weight: 800; line-height: 1.35; text-align: center; }
-.art { display: block; flex: 1 1 0px; width: 100%; min-height: calc(120px * var(--k)); max-height: 220px; } .art.back { flex: none; height: calc(62px * var(--k)); min-height: 0; }
-.pin { display: flex; justify-content: center; gap: 10px; }
-.pin span { width: calc(60px * var(--k)); height: calc(62px * var(--k)); border: 4px solid #333; border-radius: 10px; font-size: calc(42px * var(--k)); font-weight: 800; text-align: center; line-height: calc(54px * var(--k)); } .pin span.on { border-color: var(--blue); background: #eaf2fc; }
-/* 数字ボタンの場所は、4つ入れたあとのボタンと同じ大きさにして、上のものが動かないようにする */
-.keys { flex: 1 1 0px; min-height: calc(62px * 4 * var(--k) + 18px); max-height: calc(80px * 4 + 18px); display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 6px; } .keys button { min-height: 0; font-size: max(var(--t), calc(38px * var(--k))); padding: 0; line-height: 1; } .keys button.word { font-size: max(var(--t), calc(28px * var(--k))); }
-.keys.full { grid-template-columns: 1fr; grid-auto-rows: max(56px, calc(80px * var(--k))); gap: 14px; align-content: start; } .keys.full button { font-size: max(var(--t), calc(30px * var(--k))); }
+.art { display: block; flex: 1 1 0px; width: 100%; min-height: calc(120px * var(--k)); max-height: 220px; }
 .bad { color: #8f0014; font-weight: 800; }
 .steps { padding-left: 1.4em; } .steps li { margin: calc(6px * var(--k)) 0; font-size: max(var(--t), calc(24px * var(--k))); }
 
 /* 世話人の読み取り */
 .role { margin: calc(-1 * var(--gap)) -16px 0; padding: 6px 16px; text-align: center; font-size: max(var(--t), calc(30px * var(--k))); font-weight: 800; line-height: 1.25; background: var(--blue); color: #fff; } .role small { display: block; font-size: var(--t); font-weight: 700; }
 .role.S { background: var(--orange); color: #111; border-bottom: 8px double #111; }
+/* 景品を渡すとき（イベントの青・オレンジと見分ける。白い字との明るさの差は約9:1） */
+.role.X { background: #8a1550; color: #fff; border-bottom: 8px solid #3d0824; }
 .scanning { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--gap); }
 .cam { position: relative; flex: 1 1 0px; min-height: calc(190px * var(--k)); background: #111; border-radius: 12px; overflow: hidden; }
 .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -66,6 +62,7 @@ button.back { width: auto; flex: none; border-color: #444; color: #111; min-heig
 .result.done { background: #e8f0fb; border-color: var(--blue); } .result.done .mark { color: #fff; background: var(--blue); border-radius: 16px; padding: 10px; font-size: calc(48px * var(--k)); }
 .result.warn { background: #fff3c4; border-color: #6b4700; } .result.warn .mark { color: #5c3d00; }
 .result.ng { background: #ffe3e3; border-color: #8f0014; } .result.ng .mark { color: #8f0014; }
+.result.wait { background: #f0f0f0; border-color: #555; } .result.wait .mark { color: #333; }
 /* ◯は字だと線が細いので、太い輪で描く */
 .result.ok .mark { width: calc(80px * var(--k)); height: calc(80px * var(--k)); border: calc(14px * var(--k)) solid #0b5a1e; border-radius: 50%; }
 /* 止まっている間は、カメラを見えなくして、結果を大きく出す */

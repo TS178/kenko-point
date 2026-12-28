@@ -3,7 +3,7 @@
 var KPShots = (function () {
   'use strict';
   var h = KPUi.h, T = KPUi.T, PIC = {}, SAY = {}, VARY = {};
-  var HL = '#c4320a', MUTE = '#8a8a8a', BLUE = '#0b4a8f', ORANGE = '#ffa336';
+  var HL = '#c4320a', MUTE = '#8a8a8a', BLUE = '#0b4a8f', ORANGE = '#ffa336', PRIZE = '#8a1550';
 
   // ---------- 描く道具 ----------
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -23,10 +23,15 @@ var KPShots = (function () {
   function qr(x, y, s) { var u = s / 7, d = ''; [[0, 0], [4, 0], [0, 4]].forEach(function (c) { d += '<rect x="' + (x + c[0] * u) + '" y="' + (y + c[1] * u) + '" width="' + 3 * u + '" height="' + 3 * u + '" fill="none" stroke="#111" stroke-width="' + u * .7 + '"/>'; }); [[4, 4], [5, 6], [6, 4], [4, 6], [3, 5]].forEach(function (c) { d += '<rect x="' + (x + c[0] * u) + '" y="' + (y + c[1] * u) + '" width="' + u + '" height="' + u + '" fill="#111"/>'; }); return d; }
   // この事業の画面のボタン（on：青く塗ったボタン）
   function btn(x, y, w, hh, label, o) { o = o || {}; var s = o.size || 15; return box(x, y, w, hh, { r: 8, fill: o.on ? BLUE : '#fff', stroke: BLUE, sw: 2.5 }) + tx(x + w / 2, y + hh / 2 + s * .36, label, { size: s, bold: 1, fill: o.on ? '#fff' : BLUE, anchor: 'middle' }); }
-  function key(x, y, label) { return box(x, y, 36, 26, { r: 5, stroke: BLUE, sw: 2 }) + (label ? tx(x + 18, y + (label.length > 1 ? 18 : 19), label, { size: label.length > 1 ? 11 : 15, bold: 1, fill: BLUE, anchor: 'middle' }) : ''); }
-  function digits(x0, y, list, gap) { return list.map(function (d, i) { var x = x0 + i * gap; return box(x, y, 28, 30, { r: 5, fill: d === null ? '#eaf2fc' : '#fff', stroke: d === null ? BLUE : '#333', sw: 2 }) + (d ? tx(x + 14, y + 22, d, { size: 17, bold: 1, anchor: 'middle' }) : ''); }).join(''); }
   // 世話人の画面の上の帯（参加者は青、世話人はオレンジ）
   function band(c, title) { return box(10, 10, 280, 30, { r: 6, fill: c, stroke: c }) + tx(150, 31, title, { size: 15, bold: 1, fill: c === BLUE ? '#fff' : '#111', anchor: 'middle' }); }
+  // 景品を渡すときの帯（えんじ色。ポイントと景品の名前）
+  function xband() { return box(10, 10, 280, 36, { r: 6, fill: PRIZE, stroke: PRIZE }) + tx(150, 26, '景品　10ポイント', { size: 13, bold: 1, fill: '#fff', anchor: 'middle' }) + tx(150, 41, 'タオル', { size: 13, bold: 1, fill: '#fff', anchor: 'middle' }); }
+  // 世話人のスマホの「交換しました」（mark：押す所に枠を付ける）
+  function traded(mark) {
+    return frame() + xband() + box(14, 54, 272, 100, { r: 10, fill: '#e4f5e6', stroke: '#0b5a1e', sw: 3 }) + '<circle cx="44" cy="84" r="15" fill="none" stroke="#0b5a1e" stroke-width="7"/>' + tx(72, 82, '0123-4', { size: 22, bold: 1 }) + tx(72, 102, '交換しました', { size: 15, bold: 1 })
+      + line(24, 114, 276, 114) + tx(28, 132, '景品を渡してください', { size: 13, bold: 1 }) + tx(28, 148, 'のこり 32ポイント', { size: 13, bold: 1 }) + (mark ? aim(10, 50, 280, 108, 'ここ', 'below') : btn(14, 162, 272, 28, '次の人を読み取る', { on: 1, size: 13 }));
+  }
   function arrow(x, y) { return '<path d="M' + x + ' ' + y + 'h24m-8-8l8 8-8 8" fill="none" stroke="#555" stroke-width="3"/>'; }
   // 右に、QRを写しているスマホ
   function phoneQr() { return box(186, 14, 92, 172, { r: 14, fill: '#333', stroke: '#333' }) + box(193, 30, 78, 140, { r: 6, fill: '#666', stroke: '#666' }) + box(206, 72, 52, 52, { r: 3, fill: '#fff', stroke: '#fff' }) + qr(210, 76, 44); }
@@ -64,7 +69,7 @@ var KPShots = (function () {
   function home(which) {
     var log = which === 'log';
     return frame() + tx(150, 30, '会員番号 0123-4', { size: 13, fill: MUTE, anchor: 'middle' }) + tx(120, 74, '42', { size: 42, bold: 1, anchor: 'middle' }) + tx(148, 74, 'ポイント', { size: 16, bold: 1 })
-      + btn(24, log ? 82 : 92, 252, log ? 36 : 40, '景品と交換する', { on: 1, size: 17 }) + btn(24, log ? 146 : 142, 252, 40, 'これまでの記録を見る', { size: 16 })
+      + btn(24, log ? 82 : 92, 252, log ? 36 : 40, '景品を見る', { on: 1, size: 17 }) + btn(24, log ? 146 : 142, 252, 40, 'これまでの記録を見る', { size: 16 })
       + (log ? aim(20, 142, 260, 48, 'ここ', 'right') : which === 'pts' ? aim(70, 36, 160, 48, 'ここ', 'left') : aim(20, 88, 260, 48, 'ここ', 'right'));
   }
   add({
@@ -78,25 +83,19 @@ var KPShots = (function () {
     mHomeLog: function () { return home('log'); },
     mKeep: function () { return home('pts'); },
     mPrizes: function () {
-      function prize(y, name, pt, can) { return box(14, y, 272, 68, { r: 10, stroke: can ? BLUE : '#999', sw: 2.5 }) + box(24, y + 10, 56, 48, { r: 4, fill: '#cfe6f5', stroke: '#cfe6f5' }) + box(36, y + 22, 32, 24, { r: 2, fill: '#2b79b9', stroke: '#2b79b9' }) + tx(92, y + 26, name, { size: 16, bold: 1 }) + tx(92, y + 44, pt, { size: 13, bold: 1 }) + tx(92, y + 61, can ? '→ これにする' : 'あと8ポイント', { size: 13, bold: 1, fill: can ? BLUE : MUTE }); }
-      return frame() + tx(16, 30, '景品を選ぶ', { size: 16, bold: 1 }) + prize(42, 'タオル', '10ポイント', true) + prize(118, 'お米', '50ポイント', false) + aim(10, 38, 280, 76, 'ここ', 'right');
+      function prize(y, name, pt, can) { return box(14, y, 272, 64, { r: 10, stroke: '#777', sw: 2 }) + box(24, y + 8, 56, 48, { r: 4, fill: '#cfe6f5', stroke: '#cfe6f5' }) + box(36, y + 20, 32, 24, { r: 2, fill: '#2b79b9', stroke: '#2b79b9' }) + tx(92, y + 24, name, { size: 16, bold: 1 }) + tx(92, y + 42, pt, { size: 13, bold: 1 }) + tx(92, y + 58, can ? '交換できます' : 'あと8ポイント', { size: 13, bold: 1, fill: can ? '#0b5a1e' : MUTE }); }
+      return frame() + tx(16, 26, '景品　今 42ポイントあります', { size: 14, bold: 1 }) + prize(38, 'タオル', '10ポイント', true) + prize(108, 'お米', '50ポイント', false) + aim(88, 90, 108, 18, 'ここ', 'right') + aim(88, 160, 108, 18) + tx(150, 194, '世話人か窓口で、カードを見せて受け取れます', { size: 11, fill: MUTE, anchor: 'middle' });
     },
-    mPin: function () {
-      var keys = '', l = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '消す', '0', ''];
-      l.forEach(function (k, i) { if (k) keys += key(172 + (i % 3) * 39, 68 + Math.floor(i / 3) * 30, k); });
-      return frame() + tx(16, 34, 'カードの裏', { size: 12, fill: MUTE }) + box(12, 44, 124, 78, { r: 6, stroke: '#999' }) + tx(74, 64, '確認番号', { size: 12, bold: 1, anchor: 'middle' }) + tx(74, 100, '1234', { size: 28, bold: 1, anchor: 'middle' }) + '<rect x="32" y="108" width="84" height="6" rx="3" fill="#d6d6d6"/>' + aim(8, 40, 132, 86, '①', 'below')
-        + arrow(142, 84) + digits(172, 30, ['1', '2', null, ''], 30) + keys + aim(168, 26, 124, 38, '②');
+    // 会場の世話人か役場の窓口で、カードを見せて写してもらう
+    mHand: function () {
+      return frame() + tx(77, 48, 'カードを見せる', { size: 14, bold: 1, anchor: 'middle' }) + cardF(12, 60) + arrow(150, 99) + box(186, 14, 92, 172, { r: 14, fill: '#333', stroke: '#333' }) + box(193, 30, 78, 140, { r: 6, fill: '#fff', stroke: '#fff' })
+        + box(193, 30, 78, 22, { r: 4, fill: PRIZE, stroke: PRIZE }) + tx(232, 46, '景品', { size: 12, bold: 1, fill: '#fff', anchor: 'middle' }) + box(199, 60, 66, 66, { r: 4, fill: '#111', stroke: '#111' }) + camFrame(205, 66, 54)
+        + tx(232, 146, '世話人・', { size: 11, bold: 1, anchor: 'middle' }) + tx(232, 160, '窓口のスマホ', { size: 11, bold: 1, anchor: 'middle' }) + tx(77, 166, '写してもらうと、', { size: 12, fill: MUTE, anchor: 'middle' }) + tx(77, 182, 'ポイントが減ります', { size: 12, fill: MUTE, anchor: 'middle' });
     },
-    mReceipt: function () { return frame() + tx(16, 32, '申し込みました', { size: 17, bold: 1 }) + tx(16, 58, '「タオル」をお送りします。', { size: 13 }) + box(40, 72, 220, 70, { r: 10, stroke: BLUE, sw: 3 }) + tx(150, 94, '受付番号', { size: 13, anchor: 'middle' }) + tx(150, 130, 'K00013', { size: 28, bold: 1, anchor: 'middle' }) + btn(40, 154, 220, 34, '終わる', { on: 1, size: 15 }) + aim(36, 68, 228, 78, 'ここ', 'right'); },
-    mCardBack: function () { return frame() + tx(30, 24, 'カードの裏', { size: 12, fill: MUTE }) + box(30, 32, 240, 150, { r: 8, stroke: '#999' }) + tx(150, 62, '確認番号', { size: 17, bold: 1, anchor: 'middle' }) + tx(150, 114, '1234', { size: 40, bold: 1, anchor: 'middle' }) + tx(150, 168, '景品と交換するときに使います', { size: 12, fill: MUTE, anchor: 'middle' }) + aim(80, 78, 140, 46, 'ここ', 'below'); },
-    mPinFix: function () { return frame() + digits(14, 30, ['1', '2', '5', null], 32) + tx(77, 94, '⋮', { size: 20, fill: MUTE, anchor: 'middle' }) + key(14, 120, '消す') + key(58, 120, '0') + aim(10, 116, 44, 34, '①') + line(150, 24, 150, 184) + digits(162, 30, ['1', '2', '5', '7'], 32) + btn(162, 74, 124, 34, '申し込む', { on: 1, size: 14 }) + btn(162, 148, 124, 36, '番号を入れ直す', { size: 13 }) + aim(158, 144, 132, 44, '②'); },
+    mTraded: function () { return traded(false); },
     mLog: function () { return frame() + tx(16, 30, 'これまでの記録', { size: 16, bold: 1 }) + line(12, 42, 288, 42) + tx(16, 64, '12月23日（水）', { size: 13 }) + tx(284, 68, '−10', { size: 22, bold: 1, anchor: 'end' }) + tx(16, 86, 'タオルと交換', { size: 13 }) + tx(16, 108, '受付番号 K00013', { size: 14, bold: 1 }) + line(12, 120, 288, 120) + tx(16, 142, '12月19日（土）', { size: 13, fill: MUTE }) + tx(284, 146, '＋1', { size: 22, bold: 1, fill: MUTE, anchor: 'end' }) + tx(16, 164, 'いきいき百歳体操', { size: 13, fill: MUTE }) + aim(10, 92, 160, 24, 'ここ', 'right'); },
     mLogPt: function () { return frame() + tx(16, 30, 'これまでの記録', { size: 16, bold: 1 }) + line(12, 42, 288, 42) + tx(16, 66, '12月19日（土）', { size: 13 }) + tx(284, 72, '＋1', { size: 24, bold: 1, anchor: 'end' }) + tx(16, 88, 'いきいき百歳体操', { size: 13 })
       + line(12, 104, 288, 104) + tx(16, 128, '12月12日（土）', { size: 13, fill: MUTE }) + tx(284, 134, '＋3', { size: 22, bold: 1, fill: MUTE, anchor: 'end' }) + tx(16, 150, 'いきいき百歳体操（世話人）', { size: 13, fill: MUTE }) + aim(8, 48, 284, 50, 'ここ', 'right'); },
-    // 交換の「確かめてください」の画面（member.js の confirm）
-    mAddr: function () { return frame() + tx(16, 30, '確かめてください', { size: 16, bold: 1 }) + box(16, 44, 56, 48, { r: 4, fill: '#cfe6f5', stroke: '#cfe6f5' }) + box(28, 56, 32, 24, { r: 2, fill: '#2b79b9', stroke: '#2b79b9' })
-      + tx(84, 58, '「タオル」と交換します。', { size: 14, bold: 1 }) + tx(84, 79, '10ポイント使います。', { size: 13 }) + tx(84, 98, '残りは32ポイントです。', { size: 13 })
-      + tx(150, 136, '申請書の住所へお送りします。', { size: 15, bold: 1, anchor: 'middle' }) + aim(30, 114, 240, 32, 'ここ', 'below') + btn(30, 170, 180, 24, 'はい、交換する', { on: 1, size: 13 }); },
     // なくしたカードの代わりに、新しいカード
     mNewCard: function () {
       var card = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ') scale(.9)">' + cardF(0, 0) + '</g>'; };
@@ -118,10 +117,16 @@ var KPShots = (function () {
       return frame() + box(14, 22, 128, 128, { r: 8, fill: '#111', stroke: '#111' }) + box(20, 28, 116, 116, { r: 2, fill: '#fff', stroke: '#fff' }) + qr(26, 34, 104) + camFrame(34, 42, 88) + tx(78, 178, '× 近すぎる', { size: 16, bold: 1, fill: '#8f0014', anchor: 'middle' })
         + box(158, 22, 128, 128, { r: 8, fill: '#111', stroke: '#111' }) + box(196, 60, 52, 52, { r: 3, fill: '#fff', stroke: '#fff' }) + qr(200, 64, 44) + camFrame(178, 42, 88) + tx(222, 178, '◯ ちょうどよい', { size: 16, bold: 1, fill: '#0b5a1e', anchor: 'middle' });
     },
+    // 景品を渡す
+    sPrizeQr: function () { return frame() + box(22, 26, 112, 156, { r: 4, stroke: '#999' }) + box(22, 26, 112, 32, { r: 4, fill: PRIZE, stroke: PRIZE }) + tx(78, 48, '景品の交換', { size: 14, bold: 1, fill: '#fff', anchor: 'middle' }) + tx(78, 78, 'タオル', { size: 15, bold: 1, anchor: 'middle' }) + qr(50, 90, 56) + tx(78, 170, '景品の紙', { size: 12, fill: MUTE, anchor: 'middle' }) + arrow(146, 104) + phoneQr(); },
+    sPrizeBand: function () { return frame() + xband() + tx(150, 80, 'カードを写すと、', { size: 15, bold: 1, anchor: 'middle' }) + tx(150, 102, 'すぐにポイントが減ります', { size: 15, bold: 1, anchor: 'middle' }) + btn(24, 140, 252, 44, '始める', { on: 1, size: 18 }) + aim(20, 136, 260, 52, 'ここ', 'right'); },
+    sTraded: function () { return traded(true); },
+    sShort: function () { return frame() + xband() + box(14, 54, 272, 104, { r: 10, fill: '#ffe3e3', stroke: '#8f0014', sw: 3 }) + tx(44, 98, '×', { size: 40, bold: 1, fill: '#8f0014', anchor: 'middle' }) + tx(72, 82, '0123-4', { size: 22, bold: 1 }) + tx(72, 102, 'ポイントが足りません', { size: 15, bold: 1 }) + line(24, 114, 276, 114) + tx(28, 132, '今 8ポイントです。あと2ポイントです。', { size: 13, bold: 1 }) + tx(28, 148, '景品は渡さないでください', { size: 13, bold: 1 }) + aim(10, 50, 280, 112, 'ここ', 'below'); },
     sSent: function () { return frame() + tx(18, 38, 'お疲れさまでした', { size: 18, bold: 1 }) + tx(18, 82, '全部送りました。', { size: 17, bold: 1 }) + tx(18, 106, '画面を閉じてかまいません。', { size: 17, bold: 1 }) + aim(10, 60, 280, 56, 'これが出たら', 'below') + tx(150, 172, '参加者 5人　世話人 1人', { size: 15, fill: MUTE, anchor: 'middle' }); }
   }, {
-    mHome: '「景品と交換する」を押す', mPrizes: '欲しい景品を押す', mPin: 'カードの裏の4つの数字を入れる', mReceipt: '受付番号が出たら完了', mCardBack: 'カードの裏の、確認番号の4つの数字', mPinFix: '「消す」か「番号を入れ直す」を押す', mLog: '「これまでの記録」の受付番号',
-    mHomeLog: '「これまでの記録を見る」を押す', mLogPt: '付いたポイントは「＋1」などと出る', mAddr: '交換のときの「申請書の住所へお送りします」', mNewCard: 'なくしたカードの代わりに、新しいカード', mKeep: '新しいカードでも、同じポイントが出る',
+    mHome: '「景品を見る」を押す', mPrizes: '交換できる景品と、あと何ポイントか', mHand: '世話人か窓口で、カードを写してもらう', mTraded: '世話人のスマホに「交換しました」が出る', mLog: '「これまでの記録」の受付番号',
+    mHomeLog: '「これまでの記録を見る」を押す', mLogPt: '付いたポイントは「＋1」などと出る', mNewCard: 'なくしたカードの代わりに、新しいカード', mKeep: '新しいカードでも、同じポイントが出る',
+    sPrizeQr: '景品の紙のQRを写す', sPrizeBand: '帯に景品の名前が出たら「始める」を押す', sTraded: '「交換しました」が出たら景品を渡す', sShort: '「×」のときは景品を渡さない',
     sFrame: 'カードのQRを白い枠に入れる', sOk: '番号と結果が出る', sNext: '「次の人を読み取る」を押す', sUndo: '「今の人を取り消す」を押す', sFinish: '「読み取りを終わる」を押す', sDone: '「済」は、もう付いている人', sNg: '「×」は、ポイントが付いていない人',
     sPaperS: 'オレンジの「世話人用」の紙のQRを写す', sOrange: '画面の上がオレンジになる', sPaper: '紙に会員番号とお名前を書く', sFar: 'カードは、白い枠に入るくらい離す', sSent: '「全部送りました」が出たら終わり'
   });
